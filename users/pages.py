@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from database import get_db
 from posts.models import Post
@@ -11,11 +12,12 @@ from users.models import User
 
 router = APIRouter(include_in_schema=False)
 
+
 @router.get("/users/{user_id}/posts", name="user_posts")
-def user_posts_page(
-    request: Request, user_id: int, db: Annotated[Session, Depends(get_db)]
+async def user_posts_page(
+    request: Request, user_id: int, db: Annotated[AsyncSession, Depends(get_db)]
 ):
-    result = db.execute(select(User).where(User.id == user_id))
+    result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
 
     if not user:
@@ -23,7 +25,9 @@ def user_posts_page(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
         )
 
-    result = db.execute(select(Post).where(Post.user_id == user_id))
+    result = await db.execute(
+        select(Post).options(selectinload(Post.author)).where(Post.user_id == user_id)
+    )
     posts = result.scalars().all()
     return templates.TemplateResponse(
         request,

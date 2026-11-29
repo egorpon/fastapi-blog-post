@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from database import get_db
 from posts.models import Post
@@ -13,16 +14,16 @@ router = APIRouter(include_in_schema=False)
 
 @router.get("/", name="home")
 @router.get("/posts", name="posts")
-def home(request: Request, db: Annotated[Session, Depends(get_db)]):
-    result = db.execute(select(Post))
+async def home(request: Request, db: Annotated[AsyncSession, Depends(get_db)]):
+    result = await db.execute(select(Post).options(selectinload(Post.author)))
     posts = result.scalars().all()
     context = {"posts": posts, "title": "Home"}
     return templates.TemplateResponse(request, "home.html", context=context)
 
 
 @router.get("/post/{post_id}", name="post_page")
-def post_page(request: Request, post_id: int, db: Annotated[Session, Depends(get_db)]):
-    result = db.execute(select(Post).where(Post.id == post_id))
+async def post_page(request: Request, post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
+    result = await db.execute(select(Post).options(selectinload(Post.author)).where(Post.id == post_id))
     post = result.scalars().first()
     if post:
         context = {
