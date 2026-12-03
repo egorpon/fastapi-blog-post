@@ -15,7 +15,7 @@ router = APIRouter(include_in_schema=False)
 @router.get("/", name="home")
 @router.get("/posts", name="posts")
 async def home(request: Request, db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(Post).options(selectinload(Post.author)))
+    result = await db.execute(select(Post).options(selectinload(Post.author)).order_by(Post.date_posted.desc()))
     posts = result.scalars().all()
     context = {"posts": posts, "title": "Home"}
     return templates.TemplateResponse(request, "home.html", context=context)

@@ -24,9 +24,9 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-app.include_router(posts_router)
+app.include_router(posts_router, prefix="/api/posts",tags=["posts"])
 app.include_router(posts_pages)
-app.include_router(users_router)
+app.include_router(users_router, prefix="/api/users",tags=["users"])
 app.include_router(users_pages)
 
 

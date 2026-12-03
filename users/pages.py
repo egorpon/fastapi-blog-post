@@ -26,7 +26,7 @@ async def user_posts_page(
         )
 
     result = await db.execute(
-        select(Post).options(selectinload(Post.author)).where(Post.user_id == user_id)
+        select(Post).options(selectinload(Post.author)).where(Post.user_id == user_id).order_by(Post.date_posted.desc())
     )
     posts = result.scalars().all()
     return templates.TemplateResponse(

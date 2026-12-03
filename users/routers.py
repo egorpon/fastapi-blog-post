@@ -15,7 +15,7 @@ router = APIRouter()
 
 
 @router.post(
-    "/api/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED
+    "/", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
 async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(User).where(User.username == user.username))
@@ -42,7 +42,7 @@ async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_
     return new_user
 
 
-@router.get("/api/users/{user_id}", response_model=UserResponse)
+@router.get("/{user_id}", response_model=UserResponse)
 async def get_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -52,7 +52,7 @@ async def get_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
 
-@router.get("/api/users/{user_id}/posts", response_model=list[PostResponse])
+@router.get("/{user_id}/posts", response_model=list[PostResponse])
 async def get_user_posts(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -63,13 +63,13 @@ async def get_user_posts(user_id: int, db: Annotated[AsyncSession, Depends(get_d
         )
 
     result = await db.execute(
-        select(Post).options(selectinload(Post.author)).where(Post.user_id == user_id))
+        select(Post).options(selectinload(Post.author)).where(Post.user_id == user_id).order_by(Post.date_posted.desc()))
 
     posts = result.scalars().all()
     return posts
 
 
-@router.patch("/api/user/{user_id}", response_model=UserResponse)
+@router.patch("/{user_id}", response_model=UserResponse)
 async def update_user(
     user_id: int, user_update: UserUpdate, db: Annotated[AsyncSession, Depends(get_db)]
 ):
@@ -109,7 +109,7 @@ async def update_user(
     return user
 
 
-@router.delete("/api/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()

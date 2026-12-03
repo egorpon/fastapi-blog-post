@@ -13,14 +13,14 @@ from users.models import User
 router = APIRouter()
 
 
-@router.get("/api/posts", response_model=list[PostResponse])
+@router.get("/", response_model=list[PostResponse])
 async def get_posts(db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(Post).options(selectinload(Post.author)))
+    result = await db.execute(select(Post).options(selectinload(Post.author)).order_by(Post.date_posted.desc()))
     posts = result.scalars().all()
     return posts
 
 
-@router.get("/api/post/{post_id}", response_model=PostResponse)
+@router.get("/{post_id}", response_model=PostResponse)
 async def get_post(post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(
         select(Post).options(selectinload(Post.author)).where(Post.id == post_id)
@@ -32,7 +32,7 @@ async def get_post(post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
 
 
 @router.post(
-    "/api/posts", response_model=PostResponse, status_code=status.HTTP_201_CREATED
+    "/", response_model=PostResponse, status_code=status.HTTP_201_CREATED
 )
 async def create_post(post: PostCreate, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(User).where(User.id == post.user_id))
@@ -50,7 +50,7 @@ async def create_post(post: PostCreate, db: Annotated[AsyncSession, Depends(get_
     return new_post
 
 
-@router.put("/api/post/{post_id}", response_model=PostResponse)
+@router.put("/{post_id}", response_model=PostResponse)
 async def update_post_full(
     post_id: int,
     post_data: PostCreate,
@@ -83,7 +83,7 @@ async def update_post_full(
     return post
 
 
-@router.patch("/api/post/{post_id}", response_model=PostResponse)
+@router.patch("/{post_id}", response_model=PostResponse)
 async def update_post_partial(
     post_id: int,
     post_data: PostUpdate,
@@ -109,7 +109,7 @@ async def update_post_partial(
     return post
 
 
-@router.delete("/api/post/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_post(post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(Post).where(Post.id == post_id))
     post = result.scalars().first()
