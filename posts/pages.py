@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from database import get_db
+from core.database import get_db
 from posts.models import Post
-from templating import templates
+from core.templating import templates
 
 router = APIRouter(include_in_schema=False)
 

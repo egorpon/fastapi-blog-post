@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from database import get_db
+from core.database import get_db
 from posts.models import Post
 from posts.schemas import PostResponse
 from users.models import User

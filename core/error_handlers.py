@@ -6,7 +6,7 @@ from fastapi.exception_handlers import (
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from templating import templates
+from core.templating import templates
 
 
 async def general_http_exception_handler(
@@ -19,7 +19,7 @@ async def general_http_exception_handler(
     message = (
         exception.detail
         if exception.detail
-        else "An error occured. Please check your request and try again."
+        else "An error occurred. Please check your request and try again."
     )
 
     return templates.TemplateResponse(

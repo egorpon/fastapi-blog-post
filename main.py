@@ -5,8 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from database import Base, engine
-from error_handlers import general_http_exception_handler, validation_exception_handler
+from core.database import Base, engine
+from core.error_handlers import general_http_exception_handler, validation_exception_handler
 from posts.pages import router as posts_pages
 from posts.routers import router as posts_router
 from users.pages import router as users_pages
