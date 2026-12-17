@@ -1,5 +1,6 @@
-from core.database import AsyncSessionLocal
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from core.database import AsyncSessionLocal
 
 
 async def get_db() -> AsyncSession:

@@ -6,8 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from core.database import get_db
-from posts.models import Post
 from core.templating import templates
+from posts.models import Post
 
 router = APIRouter(include_in_schema=False)
 

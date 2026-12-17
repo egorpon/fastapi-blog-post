@@ -1,9 +1,8 @@
-from users.models import User
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from core.repository import AbstractRepository
-from users.schemas import UserCreate, UserUpdate
 from abc import abstractmethod
+
+from core.repository import AbstractRepository
+from users.models import User
+from users.schemas import UserCreate, UserUpdate
 
 
 class UserRepository(AbstractRepository[User, UserCreate, UserUpdate]):

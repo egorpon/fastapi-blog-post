@@ -5,8 +5,11 @@ from fastapi.exception_handlers import (
 )
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.responses import JSONResponse
 
 from core.templating import templates
+
+from core.exceptions import AppError
 
 
 async def general_http_exception_handler(
@@ -39,7 +42,7 @@ async def validation_exception_handler(
 ):
     if request.url.path.startswith("/api"):
         return await request_validation_exception_handler(request, exception)
-    
+
     return templates.TemplateResponse(
         request,
         "error.html",
@@ -49,4 +52,11 @@ async def validation_exception_handler(
             "message": "Invalid request. Please check your input and try again.",
         },
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+    )
+
+
+async def app_error_handler(request: Request, exception: AppError):
+    return JSONResponse(
+        status_code=exception.status_code,
+        content={"message": str(exception), "extra": exception.extra},
     )
